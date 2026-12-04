@@ -91,6 +91,10 @@ const STRH = 0x68727473
 const avih = 0x68697661
 const dc = 0x63643030
 const wb = 0x62773130
+const hdrl = 0x6C726468
+const strl = 0x6C727473
+const movi = 0x69766F6D
+const idx1 = 0x31786469
 
 var f *os.File
 
@@ -128,7 +132,7 @@ func pretteyPrintStruct(T any) {
 }
 
 func parse[T any](buf []byte) *T {
-	// Equivalent of: mem::transmute::<*const u8, &'a T>(chunk.content.as_ptr())
+
 	return (*T)(unsafe.Pointer(&buf[0]))
 }
 
@@ -140,14 +144,6 @@ func writeTofile(content uint32) {
 		panic(err)
 	}
 }
-
-// func init() {
-// 	var err error
-// 	f, err = os.OpenFile("example.txt", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
-// 	if err != nil {
-// 		panic(err)
-// 	}
-// }
 
 func dumpHeader[T any](body []byte) any {
 	var h T
@@ -172,11 +168,11 @@ func adtsHeader(objType, freqIdx, chanCfg, payloadLen int) []byte {
 	}
 }
 func main() {
-	fmt.Println(os.Args)
+	// fmt.Println(os.Args)
 
 	if len(os.Args) < 2 {
 		fmt.Println("Source file is required")
-		fmt.Println("Usage :  Program_name  [source.avi]")
+		fmt.Println("Usage :  Program_name  [source.avi] or [source.h264]")
 		return
 	}
 
@@ -184,8 +180,18 @@ func main() {
 	arr := strings.Split(filepath, ".")
 	ext := arr[len(arr)-1]
 
-	if ext != "avi" {
-		fmt.Printf("Invalid source type required .avi got .%v\n", ext)
+	// Muxer(filepath)
+
+	// return
+
+	fmt.Print(ext)
+
+	if ext != "avi" && ext != "h264" {
+		fmt.Printf("Invalid source type required .avi or .h264 got .%v\n", ext)
+		return
+	}
+	if ext == "h264" {
+		Muxer(filepath)
 		return
 	}
 	vf, _ := os.Create("out.h264")
@@ -318,12 +324,10 @@ func main() {
 			}
 		case wb:
 
-			// in the case:
 			if len(body) == 0 {
 				empty++
 				break
 			}
-			// after the loop:
 
 			if audios == 0 {
 

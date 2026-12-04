@@ -1,6 +1,7 @@
 
 *.avi
-out.aac
-out.h264
+*.aac
+*.h264
 *.mp4
 *.txt
+*.pdf
